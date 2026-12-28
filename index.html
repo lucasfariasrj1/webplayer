@@ -3,146 +3,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Universal IPTV Player</title>
+    <title>PowerPlayer | PowerDRM</title>
+    <meta name="description" content="PowerPlayer, reprodutor de mídia da PowerDRM. Acesse suas fontes de mídia autorizadas.">
+    <meta name="theme-color" content="#0d182b">
+    <link rel="icon" type="image/png" href="assets/powerplayer-logo.png">
+    <link rel="stylesheet" href="powerplayer.css">
     
     <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-
-    <style>
-        :root { --primary: #e50914; --bg: #0b0b0b; --panel: #141414; --line: #2b2b2b; }
-        
-        body { 
-            margin: 0; 
-            background: var(--bg); 
-            color: white; 
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
-            height: 100vh; 
-            display: flex; 
-            flex-direction: column; 
-            overflow: hidden; 
-        }
-
-        /* Login Screen */
-        #login-screen { 
-            position: fixed; 
-            inset: 0; 
-            background: radial-gradient(circle at center, #222 0%, #000 100%); 
-            z-index: 9999; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-        }
-        .login-card { 
-            background: var(--panel); 
-            padding: 40px; 
-            border-radius: 16px; 
-            width: 100%; 
-            max-width: 360px; 
-            border: 1px solid var(--line);
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-        }
-        
-        input, select { 
-            width: 100%; 
-            padding: 14px; 
-            margin: 10px 0; 
-            background: #000; 
-            border: 1px solid #333; 
-            color: white; 
-            border-radius: 8px; 
-            font-size: 16px;
-            outline: none;
-        }
-        input:focus { border-color: var(--primary); }
-
-        button { 
-            width: 100%; 
-            padding: 14px; 
-            background: var(--primary); 
-            border: none; 
-            color: white; 
-            font-weight: bold; 
-            cursor: pointer; 
-            border-radius: 8px; 
-            font-size: 16px;
-            transition: opacity 0.2s;
-        }
-        button:hover { opacity: 0.9; }
-
-        /* App Layout */
-        #app { display: none; flex: 1; height: 100vh; }
-        
-        .player-box { 
-            flex: 1; 
-            background: #000; 
-            display: flex; 
-            flex-direction: column;
-            position: relative;
-        }
-        
-        .sidebar { 
-            width: 380px; 
-            background: var(--panel); 
-            border-left: 1px solid var(--line); 
-            display: flex; 
-            flex-direction: column; 
-        }
-        
-        /* Video.js Customization */
-        .video-js { width: 100% !important; height: 100% !important; }
-        
-        /* Lista */
-        .list-header { padding: 20px; background: #000; border-bottom: 1px solid var(--line); }
-        .list-container { flex: 1; overflow-y: auto; padding: 0; margin: 0; }
-        .list-container li { 
-            padding: 14px 20px; 
-            border-bottom: 1px solid #1f1f1f; 
-            cursor: pointer; 
-            list-style: none; 
-            font-size: 14px; 
-            display: flex;
-            align-items: center;
-            transition: background 0.2s;
-        }
-        .list-container li:hover { background: #1f1f1f; }
-        .list-container li.active { 
-            background: #262626; 
-            border-left: 4px solid var(--primary); 
-            color: var(--primary); 
-            font-weight: bold;
-        }
-
-        #status-msg { padding: 10px; font-size: 12px; color: #666; text-align: center; }
-    </style>
 </head>
 <body>
 
 <div id="login-screen">
-    <div class="login-card">
-        <h1 style="color:var(--primary); text-align:center; margin-top:0;">IPTV PLAYER</h1>
-        <p style="text-align:center; color:#888; font-size:14px;">Insira suas credenciais Xtream</p>
-        <input type="text" id="user" placeholder="Usuário">
-        <input type="password" id="pass" placeholder="Senha">
-        <button id="btn-entrar" onclick="carregarSistema()">ENTRAR NO PLAYER</button>
-        <div id="login-status" style="margin-top:15px; font-size:13px; text-align:center; color:var(--primary);"></div>
-    </div>
+    <main class="login-card">
+        <img src="assets/powerplayer-logo.png" class="login-brand" alt="PowerPlayer">
+        <p class="brand-caption">Um produto <strong>PowerDRM</strong></p>
+        <h1>Entre na sua conta</h1>
+        <p class="login-description">Informe suas credenciais para acessar suas fontes de mídia.</p>
+        <form onsubmit="event.preventDefault(); carregarSistema();">
+            <label for="user">Usuário</label>
+            <input type="text" id="user" placeholder="Seu usuário" autocomplete="username" required>
+            <label for="pass">Senha</label>
+            <input type="password" id="pass" placeholder="Sua senha" autocomplete="current-password" required>
+            <button id="btn-entrar" type="submit">Acessar PowerPlayer</button>
+            <div id="login-status" role="status" aria-live="polite"></div>
+        </form>
+    </main>
 </div>
 
 <div id="app">
+    <header class="player-header">
+        <img class="player-brand" src="assets/powerplayer-logo.png" alt="PowerPlayer">
+        <p class="brand-caption">Um produto <strong>PowerDRM</strong></p>
+    </header>
+    <main class="player-layout">
     <div class="player-box">
         <video id="vid" class="video-js vjs-big-play-centered" controls playsinline preload="auto"></video>
-        <div id="playing-now" style="padding:10px; background:rgba(0,0,0,0.7); position:absolute; bottom:50px; left:20px; border-radius:5px; pointer-events:none; display:none;"></div>
+        <div id="playing-now"></div>
     </div>
 
     <div class="sidebar">
         <div class="list-header">
+            <h2>Biblioteca de mídia</h2>
+            <label for="main-cat">Tipo de mídia</label>
             <select id="main-cat" onchange="filtroMestre()"></select>
+            <label for="sub-cat">Categoria</label>
             <select id="sub-cat" onchange="renderizar()"></select>
-            <input type="text" id="busca" placeholder="🔍 Buscar..." oninput="renderizar()">
+            <label for="busca">Pesquisar</label>
+            <input type="search" id="busca" placeholder="Buscar..." oninput="renderizar()">
         </div>
         <ul class="list-container" id="lista"></ul>
-        <div id="status-msg">Pronto.</div>
+        <div id="status-msg" role="status" aria-live="polite">Pronto.</div>
     </div>
+    </main>
 </div>
 
 <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
@@ -194,7 +107,7 @@
             console.error(e);
             alert("Erro ao conectar. Verifique usuário e senha ou se o proxy.php está funcionando."); 
             btn.disabled = false;
-            btn.innerText = "ENTRAR";
+            btn.innerText = "Acessar PowerPlayer";
             status.innerText = "";
         }
     }
